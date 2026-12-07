@@ -14,10 +14,10 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-#include "dive/os/command_utils.h"
-
 #include <cstdio>
 #include <cstring>
+#include <string>
+#include <string_view>
 #include <vector>
 
 #include "absl/status/status.h"
@@ -26,6 +26,7 @@ limitations under the License.
 #include "absl/strings/str_format.h"
 #include "absl/strings/str_join.h"
 #include "dive/log/log_utils.h"
+#include "dive/os/command_utils.h"
 
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>
@@ -37,6 +38,11 @@ limitations under the License.
 
 namespace Dive
 {
+
+std::string PlatformArgumentEscape(std::string_view original)
+{
+    return PosixShellArgumentEscape(original);
+}
 
 absl::StatusOr<std::string> RunCommand(const std::string& command)
 {

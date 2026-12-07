@@ -144,8 +144,9 @@ void CaptureWorker::run()
         qDebug() << "Failed to remove PM4 capture via socket: " << remove_status.message().data();
         qDebug() << "Falling back to adb to remove the capture file...";
 
-        std::string rm_cmd = absl::StrFormat("shell rm -f \"%s\"", *capture_file_path);
-        if (absl::Status adb_status = device->Adb().Run(rm_cmd); !adb_status.ok())
+        if (absl::Status adb_status =
+                device->Adb().Shell({"rm", "-f", *capture_file_path}).status();
+            !adb_status.ok())
         {
             std::string err_msg = absl::StrFormat(
                 "Failed to remove PM4 capture on device, error: %s", adb_status.message());

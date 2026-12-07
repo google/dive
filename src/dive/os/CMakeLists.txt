@@ -22,8 +22,9 @@ target_link_libraries(dive_lib_os PUBLIC dive_src_includes)
 add_library(
     command_utils
     command_utils.h
+    command_utils_common.cc
     $<$<PLATFORM_ID:Windows>:command_utils_win32.cc>
-    $<$<PLATFORM_ID:Linux,Darwin>:command_utils.cc>
+    $<$<PLATFORM_ID:Linux,Darwin>:command_utils_posix.cc>
 )
 target_compile_definitions(
     command_utils
@@ -31,5 +32,10 @@ target_compile_definitions(
 )
 target_link_libraries(
     command_utils
-    PRIVATE dive_log_utils dive_src_includes absl::status
+    PRIVATE
+        dive_log_utils
+        dive_src_includes
+        absl::status
+        absl::absl_log
+        absl::span
 )

@@ -1252,15 +1252,14 @@ absl::Status AndroidDevice::RetrieveFile(const std::string& remote_file_path,
     }
 
     // "adb pull" can handle a destination directory or file path
-    RETURN_IF_ERROR(
-        Adb().Run(absl::StrFormat(R"(pull "%s" "%s")", remote_file_path, local_save_path)));
+    RETURN_IF_ERROR(Adb().Run({"pull", remote_file_path, local_save_path.string()}));
 
     if (!delete_after_retrieve)
     {
         return absl::OkStatus();
     }
 
-    return Adb().Run(absl::StrFormat("shell rm -rf %s", remote_file_path));
+    return Adb().Shell({"rm", "-rf", remote_file_path}).status();
 }
 
 void AndroidDevice::SetGfxrCaptureSettings(std::optional<GfxrCaptureSettings> settings)

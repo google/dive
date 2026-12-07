@@ -35,11 +35,8 @@ bool GfxrCaptureWorker::AreTimestampsCurrent(
 {
     for (const auto& [file_name, timestamp] : previous_timestamps)
     {
-        std::string get_timestamp_command =
-            absl::StrCat("shell stat -c %Y ", m_source_capture_dir, "/", file_name.data());
-
         absl::StatusOr<std::string> current_timestamp =
-            device->Adb().RunAndGetResult(get_timestamp_command);
+            device->Adb().Shell({"stat", "-c", "%Y", m_source_capture_dir + "/" + file_name});
         if (!current_timestamp.ok())
         {
             qDebug() << "Failed to get timestamp for " << file_name.data() << ": "

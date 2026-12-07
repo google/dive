@@ -18,11 +18,12 @@ limitations under the License.
 
 #include <filesystem>
 #include <string>
+#include <string_view>
 #include <thread>
 
 #include "absl/status/status.h"
 #include "absl/status/statusor.h"
-#include "absl/strings/str_split.h"
+#include "absl/types/span.h"
 
 namespace Dive
 {
@@ -33,6 +34,10 @@ absl::StatusOr<std::string> RunCommand(const std::string& command);
 
 // Returns the directory of the currently running executable.
 absl::StatusOr<std::filesystem::path> GetExecutableDirectory();
+
+std::string PosixShellArgumentEscape(std::string_view original);
+std::string WindowsCrtArgumentEscape(std::string_view original);
+std::string PlatformArgumentEscape(std::string_view original);
 
 class AdbSession
 {
@@ -56,11 +61,28 @@ class AdbSession
         return RunCommand("adb -s " + m_serial + " " + command).status();
     }
 
+    inline absl::Status Run(absl::Span<const std::string_view> args) const
+    {
+        return RunAndGetResult(args).status();
+    }
+
     // RunAndGetResult runs the commands and returns the output of the command if it finished
     // successfully, or error status otherwise
     inline absl::StatusOr<std::string> RunAndGetResult(const std::string& command) const
     {
         return RunCommand("adb -s " + m_serial + " " + command);
+    }
+
+    inline absl::StatusOr<std::string> RunAndGetResult(
+        absl::Span<const std::string_view> args) const
+    {
+        return RunCommand("adb -s " + m_serial + " " + AdbCommandEscape(args));
+    }
+
+    // Note: args[0] is the command to be executed on device.
+    inline absl::StatusOr<std::string> Shell(absl::Span<const std::string_view> args) const
+    {
+        return RunAndGetResult({"shell", AdbShellString(args)});
     }
 
     inline absl::Status RunCommandBackground(const std::string& command)
@@ -72,6 +94,9 @@ class AdbSession
     }
 
  private:
+    static std::string AdbCommandEscape(absl::Span<const std::string_view> args);
+    static std::string AdbShellString(absl::Span<const std::string_view> args);
+
     std::string m_serial;
     std::vector<std::thread> m_background_threads;
 };

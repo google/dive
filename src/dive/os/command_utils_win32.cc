@@ -15,6 +15,8 @@ limitations under the License.
 */
 
 #include <mutex>
+#include <string>
+#include <string_view>
 #include <vector>
 
 #include "absl/base/no_destructor.h"
@@ -32,6 +34,11 @@ limitations under the License.
 
 namespace Dive
 {
+
+std::string PlatformArgumentEscape(std::string_view original)
+{
+    return WindowsCrtArgumentEscape(original);
+}
 
 // Global mutex to serialize handle inheritance in Windows.
 // This prevents concurrent RunCommand calls from accidentally
